@@ -38,7 +38,7 @@ jobs:
           EOF
           npx cap add android
 
-      - name: Ensure Android permissions
+      - name: Ensure Android permissions and fix Kotlin duplicate classes
         run: |
           python3 -c '
           p = "android/app/src/main/AndroidManifest.xml"
@@ -53,6 +53,18 @@ jobs:
                   s = s.replace("<application", perm + "\n    <application", 1)
           open(p, "w").write(s)
           '
+          cat << 'EOF' >> android/build.gradle
+
+          subprojects {
+              configurations.all {
+                  resolutionStrategy {
+                      force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+                  }
+              }
+          }
+          EOF
 
       - name: Build Debug APK
         run: |
